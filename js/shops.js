@@ -109,6 +109,7 @@ const locationInput = document.getElementById("location-input");
 const useLocationBtn = document.getElementById("use-location-btn");
 const searchBtn = document.getElementById("search-btn");
 const resultsWrap = document.getElementById("shop-results");
+let currentShops = DEMO_SHOPS;
 
 async function fetchNearbyShops(lat, lng, place) {
   try {
@@ -163,8 +164,8 @@ function renderShops(shops) {
 
 async function runSearch(lat, lng, place) {
   resultsWrap.innerHTML = `<p class="page-subtitle">…</p>`;
-  const shops = await fetchNearbyShops(lat, lng, place);
-  renderShops(shops);
+  currentShops = await fetchNearbyShops(lat, lng, place);
+  renderShops(currentShops);
 }
 
 searchBtn.addEventListener("click", () => {
@@ -195,5 +196,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("langchange", () => {
-  renderShops(DEMO_SHOPS);
+  renderShops(currentShops);
 });
