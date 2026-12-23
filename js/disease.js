@@ -77,15 +77,19 @@ const analyzeBtn = document.getElementById("analyze-btn");
 const resultCard = document.getElementById("result");
 const listenBtn = document.getElementById("listen-btn");
 
-let lastResultText = "";
+let currentResult = null;
 
 imageInput.addEventListener("change", () => {
   const file = imageInput.files[0];
-  if (!file) return;
-  const url = URL.createObjectURL(file);
-  imagePreview.src = url;
-  imagePreview.style.display = "block";
+  currentResult = null;
   resultCard.classList.remove("show");
+  if (!file) {
+    imagePreview.removeAttribute("src");
+    imagePreview.style.display = "none";
+    return;
+  }
+  imagePreview.src = URL.createObjectURL(file);
+  imagePreview.style.display = "block";
 });
 
 /**
@@ -113,14 +117,16 @@ analyzeBtn.addEventListener("click", async () => {
   }
 
   analyzeBtn.disabled = true;
-  const originalLabel = analyzeBtn.textContent;
   analyzeBtn.textContent = translations[currentLang].analyzing;
 
   const result = await classifyImage(file);
-  renderResult(result);
+  if (imageInput.files[0] === file) {
+    currentResult = result;
+    renderResult(result);
+  }
 
   analyzeBtn.disabled = false;
-  analyzeBtn.textContent = originalLabel;
+  analyzeBtn.textContent = translations[currentLang].analyze_btn;
 });
 
 function renderResult(result) {
@@ -134,19 +140,18 @@ function renderResult(result) {
   document.getElementById("result-remedy").textContent = result.remedy[lang];
   document.getElementById("result-confidence").textContent = `${Math.round(result.confidence * 100)}% confidence (demo)`;
 
-  lastResultText = `${result.name[lang]}. ${result.description[lang]} ${result.remedy[lang]}`;
   resultCard.classList.add("show");
 }
 
 listenBtn.addEventListener("click", () => {
-  if (lastResultText) speak(lastResultText);
+  if (!currentResult) return;
+  const { name, description, remedy } = currentResult;
+  speak(`${name[currentLang]}. ${description[currentLang]} ${remedy[currentLang]}`);
 });
 
 // Re-render the result in the new language if the user switches language
 // after already getting a diagnosis.
 document.addEventListener("langchange", () => {
-  const name = document.getElementById("result-disease-name").textContent;
-  if (!name) return;
-  const match = DISEASE_DB.find((d) => Object.values(d.name).includes(name));
-  if (match) renderResult(match);
+  if (analyzeBtn.disabled) analyzeBtn.textContent = translations[currentLang].analyzing;
+  if (currentResult) renderResult(currentResult);
 });
