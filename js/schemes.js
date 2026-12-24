@@ -131,8 +131,10 @@ function filterSchemes(query) {
       scheme.tag,
       scheme.name.en,
       scheme.name.hi,
+      scheme.name.hry,
       scheme.description.en,
       scheme.description.hi,
+      scheme.description.hry,
     ]
       .join(" ")
       .toLowerCase();
