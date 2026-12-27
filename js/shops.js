@@ -124,8 +124,7 @@ async function fetchNearbyShops(lat, lng, place) {
   // always showing the same fixed list.
   if (place) {
     const q = place.trim().toLowerCase();
-    const matches = DEMO_SHOPS.filter((shop) => shop.address.toLowerCase().includes(q));
-    if (matches.length > 0) return matches;
+    return DEMO_SHOPS.filter((shop) => shop.address.toLowerCase().includes(q));
   }
 
   return DEMO_SHOPS;
@@ -134,6 +133,11 @@ async function fetchNearbyShops(lat, lng, place) {
 function renderShops(shops) {
   const dict = translations[currentLang];
   resultsWrap.innerHTML = "";
+
+  if (shops.length === 0) {
+    resultsWrap.textContent = dict.no_shops_found;
+    return;
+  }
 
   shops.forEach((shop) => {
     const card = document.createElement("div");
