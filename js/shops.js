@@ -110,6 +110,7 @@ const useLocationBtn = document.getElementById("use-location-btn");
 const searchBtn = document.getElementById("search-btn");
 const resultsWrap = document.getElementById("shop-results");
 let currentShops = DEMO_SHOPS;
+let latestSearchId = 0;
 
 async function fetchNearbyShops(lat, lng, place) {
   try {
@@ -166,30 +167,42 @@ function renderShops(shops) {
   });
 }
 
-async function runSearch(lat, lng, place) {
+// Track the click before geolocation or network responses can arrive out of order.
+function beginSearch() {
+  currentShops = null;
   resultsWrap.innerHTML = `<p class="page-subtitle">…</p>`;
-  currentShops = await fetchNearbyShops(lat, lng, place);
+  return ++latestSearchId;
+}
+
+async function runSearch(searchId, lat, lng, place) {
+  if (searchId !== latestSearchId) return;
+  const shops = await fetchNearbyShops(lat, lng, place);
+  if (searchId !== latestSearchId) return;
+
+  currentShops = shops;
   renderShops(currentShops);
 }
 
 searchBtn.addEventListener("click", () => {
   const place = locationInput.value.trim();
-  runSearch(null, null, place);
+  const searchId = beginSearch();
+  runSearch(searchId, null, null, place);
 });
 
 useLocationBtn.addEventListener("click", () => {
+  const searchId = beginSearch();
   if (!("geolocation" in navigator)) {
-    runSearch(null, null, "");
+    runSearch(searchId, null, null, "");
     return;
   }
   navigator.geolocation.getCurrentPosition(
     (position) => {
       const { latitude, longitude } = position.coords;
-      runSearch(latitude, longitude, "");
+      runSearch(searchId, latitude, longitude, "");
     },
     () => {
       // Permission denied or unavailable — fall back to sample data.
-      runSearch(null, null, "");
+      runSearch(searchId, null, null, "");
     }
   );
 });
@@ -200,5 +213,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("langchange", () => {
-  renderShops(currentShops);
+  if (currentShops !== null) renderShops(currentShops);
 });
