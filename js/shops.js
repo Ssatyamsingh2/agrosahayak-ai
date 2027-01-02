@@ -109,6 +109,8 @@ const locationInput = document.getElementById("location-input");
 const useLocationBtn = document.getElementById("use-location-btn");
 const searchBtn = document.getElementById("search-btn");
 const resultsWrap = document.getElementById("shop-results");
+let currentShops = DEMO_SHOPS;
+let latestSearchId = 0;
 
 async function fetchNearbyShops(lat, lng, place) {
   try {
@@ -123,8 +125,7 @@ async function fetchNearbyShops(lat, lng, place) {
   // always showing the same fixed list.
   if (place) {
     const q = place.trim().toLowerCase();
-    const matches = DEMO_SHOPS.filter((shop) => shop.address.toLowerCase().includes(q));
-    if (matches.length > 0) return matches;
+    return DEMO_SHOPS.filter((shop) => shop.address.toLowerCase().includes(q));
   }
 
   return DEMO_SHOPS;
@@ -133,6 +134,11 @@ async function fetchNearbyShops(lat, lng, place) {
 function renderShops(shops) {
   const dict = translations[currentLang];
   resultsWrap.innerHTML = "";
+
+  if (shops.length === 0) {
+    resultsWrap.textContent = dict.no_shops_found;
+    return;
+  }
 
   shops.forEach((shop) => {
     const card = document.createElement("div");
@@ -148,7 +154,7 @@ function renderShops(shops) {
         <div class="meta">${shop.address}</div>
         <div class="meta">⭐ ${shop.rating} &nbsp;•&nbsp;
           <span class="${shop.open ? "status-open" : "status-closed"}">
-            ${shop.open ? "Open now" : "Closed"}
+            ${shop.open ? dict.shop_open : dict.shop_closed}
           </span>
         </div>
         <div class="meta">📞 ${shop.phone}</div>
@@ -161,30 +167,42 @@ function renderShops(shops) {
   });
 }
 
-async function runSearch(lat, lng, place) {
+// Track the click before geolocation or network responses can arrive out of order.
+function beginSearch() {
+  currentShops = null;
   resultsWrap.innerHTML = `<p class="page-subtitle">…</p>`;
+  return ++latestSearchId;
+}
+
+async function runSearch(searchId, lat, lng, place) {
+  if (searchId !== latestSearchId) return;
   const shops = await fetchNearbyShops(lat, lng, place);
-  renderShops(shops);
+  if (searchId !== latestSearchId) return;
+
+  currentShops = shops;
+  renderShops(currentShops);
 }
 
 searchBtn.addEventListener("click", () => {
   const place = locationInput.value.trim();
-  runSearch(null, null, place);
+  const searchId = beginSearch();
+  runSearch(searchId, null, null, place);
 });
 
 useLocationBtn.addEventListener("click", () => {
+  const searchId = beginSearch();
   if (!("geolocation" in navigator)) {
-    runSearch(null, null, "");
+    runSearch(searchId, null, null, "");
     return;
   }
   navigator.geolocation.getCurrentPosition(
     (position) => {
       const { latitude, longitude } = position.coords;
-      runSearch(latitude, longitude, "");
+      runSearch(searchId, latitude, longitude, "");
     },
     () => {
       // Permission denied or unavailable — fall back to sample data.
-      runSearch(null, null, "");
+      runSearch(searchId, null, null, "");
     }
   );
 });
@@ -195,5 +213,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("langchange", () => {
-  renderShops(DEMO_SHOPS);
+  if (currentShops !== null) renderShops(currentShops);
 });
