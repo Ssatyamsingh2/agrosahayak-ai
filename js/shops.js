@@ -154,7 +154,7 @@ function renderShops(shops) {
         <div class="meta">${shop.address}</div>
         <div class="meta">⭐ ${shop.rating} &nbsp;•&nbsp;
           <span class="${shop.open ? "status-open" : "status-closed"}">
-            ${shop.open ? "Open now" : "Closed"}
+            ${shop.open ? dict.shop_open : dict.shop_closed}
           </span>
         </div>
         <div class="meta">📞 ${shop.phone}</div>

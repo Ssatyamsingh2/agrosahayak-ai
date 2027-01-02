@@ -43,6 +43,8 @@ const translations = {
     search_btn: "Search",
     shops_notice: "Showing sample shop data for demo purposes. Live results require a Google Places API connection.",
     no_shops_found: "No matching shops found.",
+    shop_open: "Open now",
+    shop_closed: "Closed",
     get_directions: "Get Directions",
 
     // Schemes page
@@ -90,6 +92,8 @@ const translations = {
     search_btn: "खोजें",
     shops_notice: "यह डेमो के लिए नमूना दुकान डेटा दिखाया जा रहा है। लाइव परिणामों के लिए Google Places API जुड़ाव आवश्यक है।",
     no_shops_found: "कोई दुकान नहीं मिली।",
+    shop_open: "अभी खुली है",
+    shop_closed: "बंद है",
     get_directions: "रास्ता देखें",
 
     schemes_title: "किसानों के लिए सरकारी योजनाएं",
@@ -136,6 +140,8 @@ const translations = {
     search_btn: "टोहो",
     shops_notice: "या डेमो खात्तर नमूना दुकान डेटा दिखाया जारया सै। लाइव परिणाम खात्तर Google Places API चाहिए।",
     no_shops_found: "कोई दुकान ना मिली।",
+    shop_open: "इब खुली सै",
+    shop_closed: "बंद सै",
     get_directions: "रस्ता देक्खो",
 
     schemes_title: "किसानां खात्तर सरकारी योजना",
